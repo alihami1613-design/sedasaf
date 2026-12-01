@@ -163,8 +163,15 @@
         </div>
         <span id="uploadTitle" class="text-base font-bold text-slate-100">انتخاب فایل صوتی سخنرانی</span>
         <span id="uploadSubtitle" class="text-xs text-slate-400 mt-1">فرمت‌های MP3, WAV, M4A, OGG پشتیبانی می‌شوند</span>
-        <input type="file" id="audioFileInput" accept="audio/*,video/mp4,.mp3,.wav,.m4a,.ogg,.aac,.flac,.opus,.amr,.3gp,*/*" class="hidden" />
+        <input type="file" id="audioFileInput" accept="audio/*" class="hidden" />
       </label>
+
+      <div class="mt-3">
+        <button type="button" onclick="document.getElementById('storageFileInput').click()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold transition active:scale-[0.99]">
+          فایل و موزیک داخل گوشی / صدای ضبط‌شده
+        </button>
+        <input type="file" id="storageFileInput" accept="*/*" class="hidden" />
+      </div>
 
       <!-- اطلاعات فایل بارگذاری‌شده -->
       <div id="fileInfoBar" class="hidden mt-4 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
@@ -683,8 +690,9 @@
      * بخش پنجم: بارگذاری فایل صوتی و آماده‌سازی پخش‌کننده
      * ============================================================================
      */
-    document.getElementById('audioFileInput').addEventListener('change', async (e) => {
+    async function handleSelectedAudioFile(e) {
       const file = e.target.files[0];
+      e.target.value = '';
       if (!file) return;
 
       stopPlayback();
@@ -727,7 +735,10 @@
         console.error(err);
         showToast('خطا در خواندن فایل صوتی. لطفاً فرمت دیگری امتحان کنید.', 'error');
       }
-    });
+    }
+
+    document.getElementById('audioFileInput').addEventListener('change', handleSelectedAudioFile);
+    document.getElementById('storageFileInput').addEventListener('change', handleSelectedAudioFile);
 
     /**
      * شروع یا توقف پخش زنده

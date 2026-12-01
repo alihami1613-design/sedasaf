@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="ابزار حرفه‌ای و آفلاین حذف نویز، صدای هوا و نرم‌سازی سخنرانی‌های قدیمی" />
+  <title>صداصاف | حذف نویز و نرم‌سازی سخنرانی</title>
+
+  <!-- فونت وزیرمتن برای خوانایی عالی فارسی در موبایل -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              900: '#0f172a',
+              950: '#080d1a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Vazirmatn', sans-serif;
+      background-color: #080d1a;
+      color: #f8fafc;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* استایل اختصاصی اسلایدرها برای لمس راحت روی موبایل */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.2);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+      cursor: pointer;
+    }
+
+    /* اسکرول‌بار نرم */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 15px rgba(14, 165, 233, 0.3); }
+      50% { box-shadow: 0 0 28px rgba(14, 165, 233, 0.6); }
+    }
+
+    .active-glow {
+      animation: pulse-glow 2.5s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between pb-10">
+
+  <!-- نوار بالای برنامه (Header) -->
+  <header class="sticky top-0 z-30 glass-card border-b border-slate-800 px-4 py-3">
+    <div class="max-w-xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <!-- آیکون موج صدا -->
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold text-white tracking-tight">صداصاف <span class="text-xs font-normal text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-full mr-1">استودیو همراه</span></h1>
+          <p class="text-xs text-slate-400">حذف صدای هوا و نرم‌سازی سخنرانی</p>
+        </div>
+      </div>
+
+      <!-- دکمه نصب روی گوشی (PWA) -->
+      <button id="installBtn" onclick="handleInstallClick()" class="flex items-center gap-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 px-3 py-2 rounded-xl text-xs font-semibold transition active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span>نصب اپ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- بدنه اصلی برنامه -->
+  <main class="max-w-xl w-full mx-auto px-4 pt-5 space-y-5 flex-1">
+
+    <!-- باکس پیام‌های وضعیت (جایگزین alert) -->
+    <div id="toastBox" class="hidden fixed bottom-5 left-4 right-4 max-w-md mx-auto z-50 rounded-2xl p-4 shadow-2xl border transition-all duration-300 flex items-center gap-3">
+      <div id="toastIcon"></div>
+      <p id="toastText" class="text-sm font-medium leading-relaxed"></p>
+    </div>
+
+    <!-- بخش ۱: انتخاب فایل صوتی -->
+    <section class="glass-card rounded-3xl p-5 shadow-xl">
+      <label for="audioFileInput" id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-sky-500/70 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-900/50 active:bg-slate-800/70">
+        <div class="w-14 h-14 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center mb-3">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <span id="uploadTitle" class="text-base font-bold text-slate-100">انتخاب فایل صوتی سخنرانی</span>
+        <span id="uploadSubtitle" class="text-xs text-slate-400 mt-1">فرمت‌های MP3, WAV, M4A, OGG پشتیبانی می‌شوند</span>
+        <input type="file" id="audioFileInput" accept="audio/*,video/mp4" class="hidden" />
+      </label>
+
+      <!-- اطلاعات فایل بارگذاری‌شده -->
+      <div id="fileInfoBar" class="hidden mt-4 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 overflow-hidden">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 animate-pulse"></span>
+          <p id="fileNameDisplay" class="text-sm font-semibold text-slate-200 truncate">فایل انتخاب شده</p>
+        </div>
+        <span id="fileDurationDisplay" class="text-xs font-mono bg-slate-800 text-sky-300 px-2.5 py-1 rounded-lg shrink-0">00:00</span>
+      </div>
+    </section>
+
+    <!-- بخش ۲: پخش‌کننده، مقایسه زنده (A/B) و نمایشگر موج صدا -->
+    <section id="playerSection" class="glass-card rounded-3xl p-5 shadow-xl opacity-50 pointer-events-none transition-opacity duration-300">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold text-slate-400">پیش‌نمایش زنده و مقایسه</span>
+        <!-- دکمه مقایسه صدای اصلی و تمیزشده -->
+        <button id="bypassToggleBtn" onclick="toggleBypass()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition active:scale-95">
+          <span id="bypassDot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <span id="bypassLabel">حالت: صدای تمیزشده (فعال)</span>
+        </button>
+      </div>
+
+      <!-- بوم نمایشگر فرکانس زنده (Visualizer) -->
+      <div class="relative w-full h-24 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800/80 mb-4">
+        <canvas id="visualizerCanvas" class="w-full h-full block"></canvas>
+        <div id="idleWaveText" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500 pointer-events-none">
+          برای شنیدن نتیجه، دکمه پخش را بزنید
+        </div>
+      </div>
+
+      <!-- نوار پیشرفت زمان (Seek Bar) -->
+      <div class="space-y-1.5 mb-4">
+        <input type="range" id="seekSlider" min="0" max="100" value="0" step="0.1" />
+        <div class="flex justify-between text-xs font-mono text-slate-400">
+          <span id="currentTimeLabel">00:00</span>
+          <span id="totalTimeLabel">00:00</span>
+        </div>
+      </div>
+
+      <!-- دکمه‌های کنترل پخش -->
+      <div class="flex items-center justify-center gap-4">
+        <button onclick="skipSeconds(-5)" class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 active:scale-95 transition" title="۵ ثانیه عقب">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+          </svg>
+        </button>
+
+        <button id="playPauseBtn" onclick="togglePlayPause()" class="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-500 to-blue-600 text-white flex items-center justify-center shadow-lg shadow-sky-500/30 active:scale-95 transition active-glow">
+          <svg id="playIcon" class="w-8 h-8 mr-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+          <svg id="pauseIcon" class="w-8 h-8 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+          </svg>
+        </button>
+
+        <button onclick="skipSeconds(5)" class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 active:scale-95 transition" title="۵ ثانیه جلو">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- بخش ۳: حالت‌های آماده با یک لمس (Presets) -->
+    <section class="glass-card rounded-3xl p-5 shadow-xl">
+      <h2 class="text-sm font-bold text-slate-200 mb-3 flex items-center gap-2">
+        <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+        </svg>
+        <span>تنظیمات سریع و آماده (پیشنهادی)</span>
+      </h2>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="applyPreset('oldSpeech')" id="preset-oldSpeech" class="preset-btn p-3.5 rounded-2xl border border-sky-500 bg-sky-500/15 text-right transition active:scale-95">
+          <div class="text-xs font-extrabold text-sky-300">🎙️ سخنرانی قدیمی</div>
+          <div class="text-[11px] text-slate-300 mt-1">قطع قوی صدای هوا + گرم و نرم کردن صدا</div>
+        </button>
+
+        <button onclick="applyPreset('windAir')" id="preset-windAir" class="preset-btn p-3.5 rounded-2xl border border-slate-700 bg-slate-800/60 text-right transition active:scale-95">
+          <div class="text-xs font-extrabold text-slate-200">💨 حذف باد و هوا</div>
+          <div class="text-[11px] text-slate-400 mt-1">فوکوس روی قطع هیس و صدای محیط</div>
+        </button>
+
+        <button onclick="applyPreset('softWarm')" id="preset-softWarm" class="preset-btn p-3.5 rounded-2xl border border-slate-700 bg-slate-800/60 text-right transition active:scale-95">
+          <div class="text-xs font-extrabold text-slate-200">✨ نرم و شفاف‌سازی</div>
+          <div class="text-[11px] text-slate-400 mt-1">گرفتن تیزی و خش‌خش + وضوح کلام</div>
+        </button>
+
+        <button onclick="applyPreset('manual')" id="preset-manual" class="preset-btn p-3.5 rounded-2xl border border-slate-700 bg-slate-800/60 text-right transition active:scale-95">
+          <div class="text-xs font-extrabold text-slate-200">🎛️ تنظیم دستی</div>
+          <div class="text-[11px] text-slate-400 mt-1">تغییر دلخواه اسلایدرهای پایین</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- بخش ۴: کنترل‌های دقیق حذف نویز و نرم‌سازی -->
+    <section class="glass-card rounded-3xl p-5 shadow-xl space-y-5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200">تنظیمات دقیق صدا</h2>
+        <button onclick="applyPreset('oldSpeech')" class="text-xs text-sky-400 hover:underline">بازنشانی پیش‌فرض</button>
+      </div>
+
+      <!-- ۱. حذف صدای باد و بم محیط (High-Pass Filter) -->
+      <div class="space-y-2">
+        <div class="flex justify-between items-center">
+          <label class="text-xs font-semibold text-slate-200">۱. حذف صدای باد و بم محیط (High-Pass)</label>
+          <span id="val-highpass" class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">130 Hz</span>
+        </div>
+        <input type="range" id="ctrl-highpass" min="60" max="260" value="130" step="5" />
+        <p class="text-[11px] text-slate-400">صدای باد، کولر و غرش بم پس‌زمینه را حذف می‌کند.</p>
+      </div>
+
+      <!-- ۲. قطع صدای هوا و خش‌خش (Low-Pass / De-Hiss) -->
+      <div class="space-y-2 pt-2 border-t border-slate-800/80">
+        <div class="flex justify-between items-center">
+          <label class="text-xs font-semibold text-slate-200">۲. قطع صدای هوا و هیس (De-Hiss)</label>
+          <span id="val-lowpass" class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">5800 Hz</span>
+        </div>
+        <input type="range" id="ctrl-lowpass" min="3200" max="12000" value="5800" step="100" />
+        <p class="text-[11px] text-slate-400">هرچه کمتر باشد، صدای هوا و سوت ضبط‌های قدیمی بیشتر قطع می‌شود.</p>
+      </div>
+
+      <!-- ۳. نرم‌سازی و گرمی صدا (Warmth & De-Harsh) -->
+      <div class="space-y-2 pt-2 border-t border-slate-800/80">
+        <div class="flex justify-between items-center">
+          <label class="text-xs font-semibold text-slate-200">۳. نرم‌سازی و گرمی صدا (Warmth)</label>
+          <span id="val-warmth" class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">75%</span>
+        </div>
+        <input type="range" id="ctrl-warmth" min="0" max="100" value="75" step="5" />
+        <p class="text-[11px] text-slate-400">تیزی آزاردهنده را می‌گیرد و به صدای سخنران لطافت و گرمی می‌دهد.</p>
+      </div>
+
+      <!-- ۴. وضوح کلمات (Speech Clarity) -->
+      <div class="space-y-2 pt-2 border-t border-slate-800/80">
+        <div class="flex justify-between items-center">
+          <label class="text-xs font-semibold text-slate-200">۴. وضوح و شفافیت کلام (Clarity)</label>
+          <span id="val-clarity" class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">55%</span>
+        </div>
+        <input type="range" id="ctrl-clarity" min="0" max="100" value="55" step="5" />
+        <p class="text-[11px] text-slate-400">کلمات سخنران را از میان نویز بیرون می‌کشد تا واضح‌تر شنیده شوند.</p>
+      </div>
+
+      <!-- ۵. قطع خودکار صدای هوا بین جملات (Noise Gate) -->
+      <div class="space-y-2 pt-2 border-t border-slate-800/80">
+        <div class="flex justify-between items-center">
+          <label class="text-xs font-semibold text-slate-200">۵. قطع صدای هوا در سکوت (Noise Gate)</label>
+          <span id="val-gate" class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">60%</span>
+        </div>
+        <input type="range" id="ctrl-gate" min="0" max="100" value="60" step="5" />
+        <p class="text-[11px] text-slate-400">در مکث‌های بین صحبت سخنران، صدای هوای پس‌زمینه را کم می‌کند.</p>
+      </div>
+
+      <!-- ۶. یکدست‌سازی بلندی صدا (Compressor) -->
+      <div class="space-y-2 pt-2 border-t border-slate-800/80">
+        <div class="flex justify-between items-center">
+          <label class="text-xs font-semibold text-slate-200">۶. یکدست‌سازی حجم صدا (Compressor)</label>
+          <span id="val-comp" class="text-xs font-mono text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded-md">70%</span>
+        </div>
+        <input type="range" id="ctrl-comp" min="0" max="100" value="70" step="5" />
+        <p class="text-[11px] text-slate-400">قسمت‌های ضعیف و بلند سخنرانی را متعادل و نرم می‌کند.</p>
+      </div>
+    </section>
+
+    <!-- بخش ۵: دکمه رندر نهایی و دانلود در گوشی -->
+    <section class="pt-1 pb-4">
+      <button id="exportBtn" onclick="exportProcessedAudio()" disabled class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 disabled:from-slate-800 disabled:to-slate-800 disabled:text-slate-500 text-white font-extrabold text-base shadow-xl shadow-emerald-500/20 disabled:shadow-none flex items-center justify-center gap-3 transition active:scale-[0.98]">
+        <svg id="exportIcon" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        <span id="exportBtnText">ذخیره و دانلود فایل تمیزشده (WAV)</span>
+      </button>
+    </section>
+
+  </main>
+
+  <!-- پنجره راهنمای نصب روی گوشی اندروید (Modal) -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md rounded-3xl p-6 border border-slate-700 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">نصب دائمی روی گوشی اندروید</h3>
+        <button onclick="closeInstallModal()" class="p-1.5 rounded-xl bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        این برنامه قابلیت نصب مستقیم روی صفحه اصلی گوشی شما را دارد و پس از نصب، **کاملاً آفلاین و بدون نیاز به اینترنت** کار می‌کند:
+      </p>
+      <ol class="text-xs text-slate-300 space-y-2.5 bg-slate-900/90 p-4 rounded-2xl border border-slate-800 list-decimal list-inside">
+        <li>این صفحه را در مرورگر <strong>Google Chrome</strong> گوشی باز کنید.</li>
+        <li>روی دکمه <strong>سه نقطه (⋮)</strong> در گوشه بالای مرورگر بزنید.</li>
+        <li>گزینه <strong>Add to Home screen</strong> یا <strong>Install app</strong> (افزودن به صفحه اصلی) را انتخاب کنید.</li>
+        <li>روی <strong>Install / Add</strong> بزنید تا آیکون <strong>صداصاف</strong> کنار برنامه‌های گوشی قرار بگیرد.</li>
+      </ol>
+      <button onclick="closeInstallModal()" class="w-full py-3 rounded-xl bg-sky-500 text-white font-bold text-sm">متوجه شدم</button>
+    </div>
+  </div>
+
+  <!-- اسکریپت‌های پردازش صوتی پیشرفته و PWA -->
+  <script>
+    /**
+     * ============================================================================
+     * بخش اول: راه‌اندازی PWA (Manifest و Service Worker درون‌خطی برای کارکرد آفلاین)
+     * ============================================================================
+     */
+    (function setupPWA() {
+      // ساخت آیکون SVG به صورت Data URI برای Manifest
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#0284c7"/><path d="M160 220v72m48-112v152m48-192v232m48-172v112m48-72v32" stroke="#ffffff" stroke-width="28" stroke-linecap="round"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const manifestObj = {
+        name: 'صداصاف - حذف نویز و نرم‌سازی سخنرانی',
+        short_name: 'صداصاف',
+        description: 'ابزار آفلاین حذف صدای هوا، باد و نرم‌سازی سخنرانی‌های قدیمی',
+        start_url: './',
+        display: 'standalone',
+        background_color: '#080d1a',
+        theme_color: '#0f172a',
+        orientation: 'portrait',
+        icons: [
+          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+
+      // ثبت Service Worker درون‌خطی برای کش کردن برنامه جهت استفاده آفلاین
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+        const swCode = `
+          const CACHE_NAME = 'sedasaf-offline-v1';
+          self.addEventListener('install', (e) => {
+            self.skipWaiting();
+            e.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href]).catch(() => {}))
+            );
+          });
+          self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+          self.addEventListener('fetch', (e) => {
+            e.respondWith(
+              caches.match(e.request).then((res) => res || fetch(e.request).catch(() => caches.match(self.location.href)))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    // مدیریت رویداد نصب مرورگر (beforeinstallprompt)
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    function handleInstallClick() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+        });
+      } else {
+        document.getElementById('installModal').classList.remove('hidden');
+      }
+    }
+
+    function closeInstallModal() {
+      document.getElementById('installModal').classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * بخش دوم: متغیرها و وضعیت موتور پردازش صوتی (Web Audio API)
+     * ============================================================================
+     */
+    let audioCtx = null;
+    let rawAudioBuffer = null;       // بافر خام فایل ورودی
+    let gatedAudioBuffer = null;     // بافر پیش‌پردازش شده برای حذف صدای هوا در سکوت
+    let sourceNode = null;
+    let analyserNode = null;
+
+    // گره‌های زنجیره پردازش زنده (Live DSP Chain)
+    let highPassFilter = null;
+    let lowPassFilter = null;
+    let warmthLowShelf = null;
+    let deHarshPeaking = null;
+    let clarityPeaking = null;
+    let compressorNode = null;
+    let makeupGainNode = null;
+    let dryGainNode = null;
+    let wetGainNode = null;
+
+    let isPlaying = false;
+    let isBypassed = false;          // false = صدای تمیزشده | true = صدای اصلی
+    let startTime = 0;
+    let pauseOffset = 0;
+    let originalFileName = 'speech';
+    let animationFrameId = null;
+
+    // تنظیمات فعلی فیلترها
+    const params = {
+      highpass: 130,
+      lowpass: 5800,
+      warmth: 75,
+      clarity: 55,
+      gate: 60,
+      comp: 70
+    };
+
+    // حالت‌های آماده (Presets)
+    const PRESETS = {
+      oldSpeech: { highpass: 130, lowpass: 5800, warmth: 75, clarity: 55, gate: 60, comp: 70 },
+      windAir:   { highpass: 175, lowpass: 5200, warmth: 55, clarity: 45, gate: 75, comp: 60 },
+      softWarm:  { highpass: 95,  lowpass: 7200, warmth: 85, clarity: 65, gate: 35, comp: 65 },
+      manual:    null
+    };
+
+    /**
+     * نمایش پیام وضعیت به کاربر (بدون استفاده از alert)
+     */
+    function showToast(message, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const text = document.getElementById('toastText');
+      const icon = document.getElementById('toastIcon');
+
+      box.className = 'fixed bottom-5 left-4 right-4 max-w-md mx-auto z-50 rounded-2xl p-4 shadow-2xl border transition-all duration-300 flex items-center gap-3 ';
+      if (type === 'success') {
+        box.className += 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200';
+        icon.innerHTML = '✅';
+      } else if (type === 'error') {
+        box.className += 'bg-rose-950/95 border-rose-500/50 text-rose-200';
+        icon.innerHTML = '⚠️';
+      } else {
+        box.className += 'bg-slate-900/95 border-sky-500/50 text-sky-200';
+        icon.innerHTML = 'ℹ️';
+      }
+
+      text.textContent = message;
+      box.classList.remove('hidden');
+
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 4000);
+    }
+
+    /**
+     * فرمت‌دهی ثانیه به دقیقه و ثانیه (MM:SS)
+     */
+    function formatTime(sec) {
+      if (!isFinite(sec) || sec < 0) return '00:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    /**
+     * ============================================================================
+     * بخش سوم: الگوریتم هوشمند کاهش نویز در سکوت (Smooth Spectral/Amplitude Gate)
+     * این تابع روی بافر صوتی اعمال می‌شود تا صدای هوای بین جملات را نرم قطع کند
+     * ============================================================================
+     */
+    function applySmoothNoiseGate(inputBuffer, gateStrengthPercent) {
+      if (!inputBuffer) return null;
+      const numChannels = inputBuffer.numberOfChannels;
+      const sampleRate = inputBuffer.sampleRate;
+      const length = inputBuffer.length;
+
+      const outputBuffer = new AudioBuffer({
+        numberOfChannels: numChannels,
+        length: length,
+        sampleRate: sampleRate
+      });
+
+      // اگر قدرت گیت صفر باشد، همان بافر اصلی کپی می‌شود
+      if (gateStrengthPercent <= 0) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          outputBuffer.copyToChannel(inputBuffer.getChannelData(ch), ch);
+        }
+        return outputBuffer;
+      }
+
+      // محاسبه نویز پایه (Noise Floor) از آرام‌ترین بخش‌های فایل (صدک ۱۵ام انرژی)
+      const ch0 = inputBuffer.getChannelData(0);
+      const blockSize = Math.floor(sampleRate * 0.025); // پنجره ۲۵ میلی‌ثانیه‌ای
+      const numBlocks = Math.floor(length / blockSize);
+      const rmsValues = new Float32Array(numBlocks);
+
+      for (let b = 0; b < numBlocks; b++) {
+        let sumSq = 0;
+        const offset = b * blockSize;
+        for (let i = 0; i < blockSize; i++) {
+          const val = ch0[offset + i];
+          sumSq += val * val;
+        }
+        rmsValues[b] = Math.sqrt(sumSq / blockSize);
+      }
+
+      const sortedRms = Float32Array.from(rmsValues).sort();
+      const noiseFloor = sortedRms[Math.floor(numBlocks * 0.15)] || 0.002;
+
+      // تعیین آستانه (Threshold) و میزان کاهش (Attenuation) متناسب با اسلایدر کاربر
+      const strength = gateStrengthPercent / 100;
+      const threshold = noiseFloor * (1.3 + strength * 2.4);
+      const minGain = Math.max(0.08, 1 - strength * 0.88); // جلوگیری از قطع ناگهانی و مصنوعی
+
+      // ضرایب نرم‌سازی Attack و Release برای جلوگیری از صدای تیک
+      const attackCoeff = Math.exp(-1 / (sampleRate * 0.012));  // 12ms باز شدن سریع صدا
+      const releaseCoeff = Math.exp(-1 / (sampleRate * 0.160)); // 160ms بسته شدن نرم
+
+      for (let ch = 0; ch < numChannels; ch++) {
+        const inData = inputBuffer.getChannelData(ch);
+        const outData = outputBuffer.getChannelData(ch);
+        let env = 0;
+        let currentGain = 1.0;
+
+        for (let i = 0; i < length; i++) {
+          const absSample = Math.abs(inData[i]);
+          if (absSample > env) {
+            env = attackCoeff * env + (1 - attackCoeff) * absSample;
+          } else {
+            env = releaseCoeff * env + (1 - releaseCoeff) * absSample;
+          }
+
+          // محاسبه گین هدف با منحنی نرم (Soft Knee)
+          let targetGain = 1.0;
+          if (env < threshold) {
+            const ratio = Math.max(0, env / (threshold || 1e-6));
+            targetGain = minGain + (1 - minGain) * (ratio * ratio);
+          }
+
+          currentGain = 0.995 * currentGain + 0.005 * targetGain;
+          outData[i] = inData[i] * currentGain;
+        }
+      }
+
+      return outputBuffer;
+    }
+
+    /**
+     * ============================================================================
+     * بخش چهارم: ساخت زنجیره فیلترهای پردازش صدا (قابل استفاده در پخش زنده و رندر)
+     * ============================================================================
+     */
+    function buildAudioProcessingGraph(context, source, destination, currentParams) {
+      // ۱. فیلتر High-Pass دو مرحله‌ای برای قطع کامل صدای باد و بم محیط
+      const hp1 = context.createBiquadFilter();
+      hp1.type = 'highpass';
+      hp1.frequency.value = currentParams.highpass;
+      hp1.Q.value = 0.75;
+
+      const hp2 = context.createBiquadFilter();
+      hp2.type = 'highpass';
+      hp2.frequency.value = currentParams.highpass * 0.92;
+      hp2.Q.value = 0.7;
+
+      // ۲. فیلتر Low-Pass برای قطع صدای هوا، هیس و سوت ضبط قدیمی
+      const lp = context.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = currentParams.lowpass;
+      lp.Q.value = 0.65;
+
+      // ۳. گرمی صدا (تقویت ملایم فرکانس 210Hz برای عمق و لطافت صدای انسان)
+      const warmthShelf = context.createBiquadFilter();
+      warmthShelf.type = 'peaking';
+      warmthShelf.frequency.value = 210;
+      warmthShelf.Q.value = 1.1;
+      warmthShelf.gain.value = (currentParams.warmth / 100) * 5.5; // تا +5.5dB
+
+      // ۴. گرفتن تیزی و خش‌خش صدا (De-Harsh در محدوده 4200Hz)
+      const deHarsh = context.createBiquadFilter();
+      deHarsh.type = 'peaking';
+      deHarsh.frequency.value = 4200;
+      deHarsh.Q.value = 1.4;
+      deHarsh.gain.value = -(currentParams.warmth / 100) * 5.0; // تا -5dB
+
+      // ۵. شفاف‌سازی و وضوح کلام (تقویت فرکانس 2100Hz برای خوانایی کلمات)
+      const clarityPeak = context.createBiquadFilter();
+      clarityPeak.type = 'peaking';
+      clarityPeak.frequency.value = 2100;
+      clarityPeak.Q.value = 1.2;
+      clarityPeak.gain.value = (currentParams.clarity / 100) * 6.0; // تا +6dB
+
+      // ۶. کمپرسور نرم برای یکدست شدن بلندی صدای سخنران
+      const comp = context.createDynamicsCompressor();
+      const compAmt = currentParams.comp / 100;
+      comp.threshold.value = -12 - compAmt * 18; // از -12dB تا -30dB
+      comp.knee.value = 24;
+      comp.ratio.value = 1.5 + compAmt * 3.5;     // از 1.5:1 تا 5:1
+      comp.attack.value = 0.015;
+      comp.release.value = 0.22;
+
+      // ۷. جبران حجم صدا (Makeup Gain)
+      const makeup = context.createGain();
+      makeup.gain.value = 1.0 + compAmt * 0.45;
+
+      // اتصال زنجیره پردازش
+      source.connect(hp1);
+      hp1.connect(hp2);
+      hp2.connect(lp);
+      lp.connect(warmthShelf);
+      warmthShelf.connect(deHarsh);
+      deHarsh.connect(clarityPeak);
+      clarityPeak.connect(comp);
+      comp.connect(makeup);
+      makeup.connect(destination);
+
+      return { hp1, hp2, lp, warmthShelf, deHarsh, clarityPeak, comp, makeup };
+    }
+
+    /**
+     * ============================================================================
+     * بخش پنجم: بارگذاری فایل صوتی و آماده‌سازی پخش‌کننده
+     * ============================================================================
+     */
+    document.getElementById('audioFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      stopPlayback();
+      showToast('در حال تحلیل و آماده‌سازی فایل صوتی...', 'info');
+
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+
+        const arrayBuffer = await file.arrayBuffer();
+        rawAudioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+        // اعمال پیش‌پردازش Noise Gate
+        gatedAudioBuffer = applySmoothNoiseGate(rawAudioBuffer, params.gate);
+
+        // به‌روزرسانی رابط کاربری
+        originalFileName = file.name.replace(/\.[^/.]+$/, '');
+        document.getElementById('uploadTitle').textContent = 'تغییر فایل صوتی';
+        document.getElementById('fileNameDisplay').textContent = file.name;
+        document.getElementById('fileDurationDisplay').textContent = formatTime(rawAudioBuffer.duration);
+        document.getElementById('totalTimeLabel').textContent = formatTime(rawAudioBuffer.duration);
+        document.getElementById('currentTimeLabel').textContent = '00:00';
+        document.getElementById('fileInfoBar').classList.remove('hidden');
+
+        const playerSec = document.getElementById('playerSection');
+        playerSec.classList.remove('opacity-50', 'pointer-events-none');
+        document.getElementById('exportBtn').disabled = false;
+
+        pauseOffset = 0;
+        document.getElementById('seekSlider').max = rawAudioBuffer.duration;
+        document.getElementById('seekSlider').value = 0;
+
+        drawStaticWaveform();
+        showToast('فایل آماده است! دکمه پخش را بزنید و کیفیت را بشنوید.', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('خطا در خواندن فایل صوتی. لطفاً فرمت دیگری امتحان کنید.', 'error');
+      }
+    });
+
+    /**
+     * شروع یا توقف پخش زنده
+     */
+    async function togglePlayPause() {
+      if (!rawAudioBuffer) return;
+
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+
+      if (isPlaying) {
+        pauseOffset += audioCtx.currentTime - startTime;
+        stopPlayback(false);
+      } else {
+        startPlayback();
+      }
+    }
+
+    function startPlayback() {
+      if (!rawAudioBuffer) return;
+      if (pauseOffset >= rawAudioBuffer.duration) {
+        pauseOffset = 0;
+      }
+
+      // دو منبع هماهنگ: یکی برای صدای خام (Dry) و یکی برای صدای گیت‌شده و فیلترشده (Wet)
+      const drySource = audioCtx.createBufferSource();
+      drySource.buffer = rawAudioBuffer;
+
+      const wetSource = audioCtx.createBufferSource();
+      wetSource.buffer = gatedAudioBuffer || rawAudioBuffer;
+
+      dryGainNode = audioCtx.createGain();
+      wetGainNode = audioCtx.createGain();
+
+      dryGainNode.gain.value = isBypassed ? 1 : 0;
+      wetGainNode.gain.value = isBypassed ? 0 : 1;
+
+      analyserNode = audioCtx.createAnalyser();
+      analyserNode.fftSize = 128;
+
+      // اتصال مسیر صدای اصلی (Bypass)
+      drySource.connect(dryGainNode);
+      dryGainNode.connect(analyserNode);
+
+      // اتصال مسیر صدای تمیزشده (Processed)
+      const nodes = buildAudioProcessingGraph(audioCtx, wetSource, wetGainNode, params);
+      highPassFilter = nodes.hp1;
+      window.hp2Node = nodes.hp2;
+      lowPassFilter = nodes.lp;
+      warmthLowShelf = nodes.warmthShelf;
+      deHarshPeaking = nodes.deHarsh;
+      clarityPeaking = nodes.clarityPeak;
+      compressorNode = nodes.comp;
+      makeupGainNode = nodes.makeup;
+
+      wetGainNode.connect(analyserNode);
+      analyserNode.connect(audioCtx.destination);
+
+      startTime = audioCtx.currentTime;
+      drySource.start(0, pauseOffset);
+      wetSource.start(0, pauseOffset);
+
+      sourceNode = { drySource, wetSource };
+      isPlaying = true;
+
+      document.getElementById('playIcon').classList.add('hidden');
+      document.getElementById('pauseIcon').classList.remove('hidden');
+      document.getElementById('idleWaveText').classList.add('hidden');
+
+      wetSource.onended = () => {
+        if (isPlaying && (audioCtx.currentTime - startTime + pauseOffset) >= rawAudioBuffer.duration - 0.1) {
+          pauseOffset = 0;
+          stopPlayback(true);
+        }
+      };
+
+      updateVisualizerLoop();
+    }
+
+    function stopPlayback(resetSlider = false) {
+      if (sourceNode) {
+        try {
+          sourceNode.drySource.stop();
+          sourceNode.wetSource.stop();
+        } catch (e) {}
+        sourceNode = null;
+      }
+      isPlaying = false;
+      cancelAnimationFrame(animationFrameId);
+
+      document.getElementById('playIcon').classList.remove('hidden');
+      document.getElementById('pauseIcon').classList.add('hidden');
+
+      if (resetSlider) {
+        document.getElementById('seekSlider').value = 0;
+        document.getElementById('currentTimeLabel').textContent = '00:00';
+        drawStaticWaveform();
+      }
+    }
+
+    function skipSeconds(delta) {
+      if (!rawAudioBuffer) return;
+      const wasPlaying = isPlaying;
+      const currentPos = isPlaying ? (pauseOffset + (audioCtx.currentTime - startTime)) : pauseOffset;
+      if (wasPlaying) stopPlayback(false);
+
+      pauseOffset = Math.max(0, Math.min(rawAudioBuffer.duration - 0.1, currentPos + delta));
+      document.getElementById('seekSlider').value = pauseOffset;
+      document.getElementById('currentTimeLabel').textContent = formatTime(pauseOffset);
+
+      if (wasPlaying) startPlayback();
+    }
+
+    // جابه‌جایی روی نوار زمان (Seek)
+    document.getElementById('seekSlider').addEventListener('input', (e) => {
+      if (!rawAudioBuffer) return;
+      const newPos = parseFloat(e.target.value);
+      const wasPlaying = isPlaying;
+      if (wasPlaying) stopPlayback(false);
+      pauseOffset = newPos;
+      document.getElementById('currentTimeLabel').textContent = formatTime(pauseOffset);
+      if (wasPlaying) startPlayback();
+    });
+
+    /**
+     * دکمه مقایسه زنده صدای اصلی و تمیزشده (A/B Bypass)
+     */
+    function toggleBypass() {
+      isBypassed = !isBypassed;
+      const btn = document.getElementById('bypassToggleBtn');
+      const dot = document.getElementById('bypassDot');
+      const label = document.getElementById('bypassLabel');
+
+      if (isBypassed) {
+        btn.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 transition active:scale-95';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        label.textContent = 'حالت: صدای اصلی (خام)';
+      } else {
+        btn.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40 transition active:scale-95';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+        label.textContent = 'حالت: صدای تمیزشده (فعال)';
+      }
+
+      if (dryGainNode && wetGainNode && audioCtx) {
+        dryGainNode.gain.setTargetAtTime(isBypassed ? 1 : 0, audioCtx.currentTime, 0.02);
+        wetGainNode.gain.setTargetAtTime(isBypassed ? 0 : 1, audioCtx.currentTime, 0.02);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * بخش ششم: اتصال اسلایدرها و حالت‌های آماده (Presets) به پردازشگر زنده
+     * ============================================================================
+     */
+    function updateLiveDSPParameters() {
+      if (!audioCtx || !highPassFilter) return;
+      const now = audioCtx.currentTime;
+
+      highPassFilter.frequency.setTargetAtTime(params.highpass, now, 0.02);
+      if (window.hp2Node) window.hp2Node.frequency.setTargetAtTime(params.highpass * 0.92, now, 0.02);
+      lowPassFilter.frequency.setTargetAtTime(params.lowpass, now, 0.02);
+
+      warmthLowShelf.gain.setTargetAtTime((params.warmth / 100) * 5.5, now, 0.02);
+      deHarshPeaking.gain.setTargetAtTime(-(params.warmth / 100) * 5.0, now, 0.02);
+      clarityPeaking.gain.setTargetAtTime((params.clarity / 100) * 6.0, now, 0.02);
+
+      const compAmt = params.comp / 100;
+      compressorNode.threshold.setTargetAtTime(-12 - compAmt * 18, now, 0.02);
+      compressorNode.ratio.setTargetAtTime(1.5 + compAmt * 3.5, now, 0.02);
+      makeupGainNode.gain.setTargetAtTime(1.0 + compAmt * 0.45, now, 0.02);
+    }
+
+    function syncSlidersUI() {
+      document.getElementById('ctrl-highpass').value = params.highpass;
+      document.getElementById('val-highpass').textContent = `${params.highpass} Hz`;
+
+      document.getElementById('ctrl-lowpass').value = params.lowpass;
+      document.getElementById('val-lowpass').textContent = `${params.lowpass} Hz`;
+
+      document.getElementById('ctrl-warmth').value = params.warmth;
+      document.getElementById('val-warmth').textContent = `${params.warmth}%`;
+
+      document.getElementById('ctrl-clarity').value = params.clarity;
+      document.getElementById('val-clarity').textContent = `${params.clarity}%`;
+
+      document.getElementById('ctrl-gate').value = params.gate;
+      document.getElementById('val-gate').textContent = `${params.gate}%`;
+
+      document.getElementById('ctrl-comp').value = params.comp;
+      document.getElementById('val-comp').textContent = `${params.comp}%`;
+    }
+
+    function highlightPresetButton(presetKey) {
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.className = 'preset-btn p-3.5 rounded-2xl border border-slate-700 bg-slate-800/60 text-right transition active:scale-95';
+        btn.querySelector('div:first-child').className = 'text-xs font-extrabold text-slate-200';
+      });
+
+      const activeBtn = document.getElementById(`preset-${presetKey}`);
+      if (activeBtn) {
+        activeBtn.className = 'preset-btn p-3.5 rounded-2xl border border-sky-500 bg-sky-500/15 text-right transition active:scale-95';
+        activeBtn.querySelector('div:first-child').className = 'text-xs font-extrabold text-sky-300';
+      }
+    }
+
+    function applyPreset(presetKey) {
+      highlightPresetButton(presetKey);
+      const presetData = PRESETS[presetKey];
+      if (!presetData) return;
+
+      const gateChanged = params.gate !== presetData.gate;
+      Object.assign(params, presetData);
+      syncSlidersUI();
+      updateLiveDSPParameters();
+
+      if (gateChanged && rawAudioBuffer) {
+        recomputeNoiseGate();
+      }
+    }
+
+    let gateDebounceTimer = null;
+    function recomputeNoiseGate() {
+      clearTimeout(gateDebounceTimer);
+      gateDebounceTimer = setTimeout(() => {
+        if (!rawAudioBuffer) return;
+        const wasPlaying = isPlaying;
+        const curPos = isPlaying ? (pauseOffset + (audioCtx.currentTime - startTime)) : pauseOffset;
+        if (wasPlaying) stopPlayback(false);
+
+        gatedAudioBuffer = applySmoothNoiseGate(rawAudioBuffer, params.gate);
+        pauseOffset = curPos;
+
+        if (wasPlaying) startPlayback();
+      }, 250);
+    }
+
+    // رویدادهای تغییر اسلایدرها
+    ['highpass', 'lowpass', 'warmth', 'clarity', 'gate', 'comp'].forEach(key => {
+      document.getElementById(`ctrl-${key}`).addEventListener('input', (e) => {
+        params[key] = parseInt(e.target.value, 10);
+        syncSlidersUI();
+        highlightPresetButton('manual');
+
+        if (key === 'gate') {
+          recomputeNoiseGate();
+        } else {
+          updateLiveDSPParameters();
+        }
+      });
+    });
+
+    /**
+     * ============================================================================
+     * بخش هفتم: نمایشگر موج و فرکانس زنده (Canvas Visualizer)
+     * ============================================================================
+     */
+    function resizeCanvas() {
+      const canvas = document.getElementById('visualizerCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+    }
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (!isPlaying) drawStaticWaveform();
+    });
+    resizeCanvas();
+
+    function drawStaticWaveform() {
+      const canvas = document.getElementById('visualizerCanvas');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!rawAudioBuffer) return;
+      document.getElementById('idleWaveText').classList.add('hidden');
+
+      const data = rawAudioBuffer.getChannelData(0);
+      const step = Math.ceil(data.length / (canvas.width / 4));
+      const amp = canvas.height / 2;
+
+      ctx.fillStyle = '#0ea5e9';
+      for (let i = 0; i < canvas.width; i += 4) {
+        let min = 1.0, max = -1.0;
+        const idx = Math.floor((i / 4) * step);
+        for (let j = 0; j < step && (idx + j) < data.length; j += 10) {
+          const val = data[idx + j];
+          if (val < min) min = val;
+          if (val > max) max = val;
+        }
+        const barHeight = Math.max(3, (max - min) * amp * 0.85);
+        ctx.fillRect(i, amp - barHeight / 2, 2.5, barHeight);
+      }
+    }
+
+    function updateVisualizerLoop() {
+      if (!isPlaying) return;
+
+      const currentPos = pauseOffset + (audioCtx.currentTime - startTime);
+      document.getElementById('seekSlider').value = Math.min(currentPos, rawAudioBuffer.duration);
+      document.getElementById('currentTimeLabel').textContent = formatTime(currentPos);
+
+      const canvas = document.getElementById('visualizerCanvas');
+      const ctx = canvas.getContext('2d');
+      const bufferLength = analyserNode.frequencyBinCount;
+      const dataArray = new Uint8Array(bufferLength);
+      analyserNode.getByteFrequencyData(dataArray);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const barWidth = (canvas.width / bufferLength) * 1.6;
+      let x = 0;
+
+      for (let i = 0; i < bufferLength; i++) {
+        const barHeight = (dataArray[i] / 255) * (canvas.height * 0.88);
+        const gradient = ctx.createLinearGradient(0, canvas.height, 0, 0);
+        if (isBypassed) {
+          gradient.addColorStop(0, '#d97706');
+          gradient.addColorStop(1, '#fbbf24');
+        } else {
+          gradient.addColorStop(0, '#0284c7');
+          gradient.addColorStop(1, '#38bdf8');
+        }
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.roundRect(x, canvas.height - barHeight, Math.max(3, barWidth - 2), barHeight, 4);
+        ctx.fill();
+
+        x += barWidth + 2;
+      }
+
+      animationFrameId = requestAnimationFrame(updateVisualizerLoop);
+    }
+
+    /**
+     * ============================================================================
+     * بخش هشتم: رندر آفلاین با سرعت بالا و تولید فایل WAV برای دانلود در اندروید
+     * ============================================================================
+     */
+    async function exportProcessedAudio() {
+      if (!rawAudioBuffer) return;
+
+      const btn = document.getElementById('exportBtn');
+      const btnText = document.getElementById('exportBtnText');
+      btn.disabled = true;
+      btnText.textContent = 'در حال پردازش و حذف نویز کل فایل...';
+
+      // تاخیر کوتاه برای رندر شدن متن دکمه در UI قبل از شروع محاسبات سنگین
+      await new Promise(r => setTimeout(r, 80));
+
+      try {
+        const processedGated = gatedAudioBuffer || applySmoothNoiseGate(rawAudioBuffer, params.gate);
+
+        const offlineCtx = new OfflineAudioContext(
+          processedGated.numberOfChannels,
+          processedGated.length,
+          processedGated.sampleRate
+        );
+
+        const offlineSource = offlineCtx.createBufferSource();
+        offlineSource.buffer = processedGated;
+
+        buildAudioProcessingGraph(offlineCtx, offlineSource, offlineCtx.destination, params);
+        offlineSource.start(0);
+
+        const renderedBuffer = await offlineCtx.startRendering();
+        const wavBlob = audioBufferToWav(renderedBuffer);
+
+        const downloadUrl = URL.createObjectURL(wavBlob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = downloadUrl;
+        a.download = `${originalFileName}_SedaSaf_Clean.wav`;
+        document.body.appendChild(a);
+        a.click();
+
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(downloadUrl);
+        }, 1000);
+
+        showToast('فایل تمیزشده با موفقیت ساخته و دانلود شد!', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('خطایی در خروجی گرفتن رخ داد. لطفاً دوباره تلاش کنید.', 'error');
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = 'ذخیره و دانلود فایل تمیزشده (WAV)';
+      }
+    }
+
+    /**
+     * تبدیل AudioBuffer به فایل استاندارد 16-bit PCM WAV
+     */
+    function audioBufferToWav(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const format = 1; // PCM
+      const bitDepth = 16;
+
+      const bytesPerSample = bitDepth / 8;
+      const blockAlign = numChannels * bytesPerSample;
+      const dataLength = buffer.length * blockAlign;
+      const bufferLength = 44 + dataLength;
+
+      const arrayBuffer = new ArrayBuffer(bufferLength);
+      const view = new DataView(arrayBuffer);
+
+      function writeString(offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          view.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataLength, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, format, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * blockAlign, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitDepth, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataLength, true);
+
+      const channels = [];
+      for (let i = 0; i < numChannels; i++) {
+        channels.push(buffer.getChannelData(i));
+      }
+
+      let offset = 44;
+      for (let i = 0; i < buffer.length; i++) {
+        for (let ch = 0; ch < numChannels; ch++) {
+          let sample = channels[ch][i];
+          sample = Math.max(-1, Math.min(1, sample));
+          sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+          view.setInt16(offset, sample, true);
+          offset += 2;
+        }
+      }
+
+      return new Blob([arrayBuffer], { type: 'audio/wav' });
+    }
+  </script>
+</body>
+</html>

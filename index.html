@@ -155,7 +155,7 @@
 
     <!-- بخش ۱: انتخاب فایل صوتی -->
     <section class="glass-card rounded-3xl p-5 shadow-xl">
-      <label for="audioFileInput" id="dropZone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-sky-500/70 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-900/50 active:bg-slate-800/70">
+      <div id="dropZone" onclick="openAudioPicker()" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-sky-500/70 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-900/50 active:bg-slate-800/70">
         <div class="w-14 h-14 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center mb-3">
           <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -163,15 +163,16 @@
         </div>
         <span id="uploadTitle" class="text-base font-bold text-slate-100">انتخاب فایل صوتی سخنرانی</span>
         <span id="uploadSubtitle" class="text-xs text-slate-400 mt-1">فرمت‌های MP3, WAV, M4A, OGG پشتیبانی می‌شوند</span>
-        <input type="file" id="audioFileInput" accept="audio/*" class="hidden" />
-      </label>
+      </div>
 
       <div class="mt-3">
-        <button type="button" onclick="document.getElementById('storageFileInput').click()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold transition active:scale-[0.99]">
+        <button type="button" onclick="openStoragePicker()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-800 text-slate-200 border border-slate-700 text-xs font-bold transition active:scale-[0.99]">
           فایل و موزیک داخل گوشی / صدای ضبط‌شده
         </button>
-        <input type="file" id="storageFileInput" accept="*/*" class="hidden" />
       </div>
+
+      <input type="file" id="audioFileInput" accept="audio/*" style="display:none" />
+      <input type="file" id="storageFileInput" accept="*/*" style="display:none" />
 
       <!-- اطلاعات فایل بارگذاری‌شده -->
       <div id="fileInfoBar" class="hidden mt-4 pt-4 border-t border-slate-800 flex items-center justify-between gap-3">
@@ -690,8 +691,16 @@
      * بخش پنجم: بارگذاری فایل صوتی و آماده‌سازی پخش‌کننده
      * ============================================================================
      */
+    function openAudioPicker() {
+      document.getElementById('audioFileInput').click();
+    }
+
+    function openStoragePicker() {
+      document.getElementById('storageFileInput').click();
+    }
+
     async function handleSelectedAudioFile(e) {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       e.target.value = '';
       if (!file) return;
 
